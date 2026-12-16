@@ -1,6 +1,6 @@
 const path = require('path');
 
-module.exports = {
+module.exports = (_env, { mode }) => ({
   entry: {
     index: './src/main-process/index.ts',
     'loadmill-agent': './src/agent-process/loadmill-agent.ts',
@@ -25,10 +25,14 @@ module.exports = {
   },
   resolve: {
     alias: {
+      ...(mode === 'development' && process.env.LOADMILL_AGENT_DIR && {
+        '@loadmill/agent$': path.resolve(__dirname, process.env.LOADMILL_AGENT_DIR, 'dist'),
+        '@loadmill/agent/dist/cli$': path.resolve(__dirname, process.env.LOADMILL_AGENT_DIR, 'dist/cli.js'),
+      }),
       formidable: false,
       type: 'type-component',
     },
     extensions: ['.js', '.ts', '.jsx', '.tsx', '.css', '.json'],
   },
   target: 'electron-main',
-};
+});
