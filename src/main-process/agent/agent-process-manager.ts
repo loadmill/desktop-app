@@ -76,6 +76,7 @@ const createAgentProcess = (): ChildProcessWithoutNullStreams => {
     HOME_DIR: USER_DATA_PATH,
     LOADMILL_AGENT_SERVER_URL: getLoadmillAgentServerUrl(),
     LOADMILL_AGENT_VERBOSE,
+    LOADMILL_HOSTED_CUA: DROID_CUA_CLI_PATH ? 'true' : 'false',
     LOG_LEVEL: LOADMILL_AGENT_LOG_LEVEL,
     ...(bypassPatternsList && { LOADMILL_PROXY_BYPASS_LIST: bypassPatternsList }),
     ...(proxyEnabled && { LOADMILL_PROXY_URL: buildProxyUrlWithCredentials(proxySettings) }),
