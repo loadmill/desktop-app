@@ -2,6 +2,7 @@ require('dotenv').config();
 
 const isWindowsOS = process.platform === 'win32';
 const isMacOS = process.platform === 'darwin';
+const standaloneResources = ['standalone_playwright', 'standalone_droid_cua'];
 
 const { name, version, productName } = require('./package.json');
 
@@ -63,33 +64,16 @@ module.exports = {
         console.log({ arch, buildPath, electronVersion, platform });
 
         if (platform === 'darwin') {
-          const standaloneSrc = path.join(
-            __dirname,
-            'standalone_playwright_arch',
-            arch,
-            'standalone_playwright',
-          );
-          const standaloneDest = path.join(
-            buildPath,
-            'Loadmill.app',
-            'Contents',
-            'Resources',
-            'standalone_playwright',
-          );
-          if (!fs.existsSync(standaloneSrc)) {
-            callback(new Error(
-              `Missing ${standaloneSrc}. Run \`yarn prepare-standalones-mac\` before packaging for mac.`,
-            ));
-            return;
-          }
-          console.log(`Copying ${standaloneSrc} to ${standaloneDest}`);
+          const resources = path.join(buildPath, 'Loadmill.app', 'Contents', 'Resources');
           try {
-            fs.cpSync(standaloneSrc, standaloneDest, { recursive: true, verbatimSymlinks: true });
+            for (const name of standaloneResources) {
+              const source = path.join(__dirname, `${name}_arch`, arch, name);
+              fs.cpSync(source, path.join(resources, name), { recursive: true, verbatimSymlinks: true });
+            }
           } catch (err) {
             callback(err);
             return;
           }
-          console.log('Copied arch-specific standalone_playwright successfully.');
         }
 
         const chromiumDir = path.join(
@@ -124,11 +108,9 @@ module.exports = {
         callback();
       },
     ],
-    // On mac, the arch-specific standalone_playwright is copied by the afterCopyExtraResources hook.
+    // On mac, the arch-specific resources are copied by the afterCopyExtraResources hook.
     // Must stay an array (not undefined) so @electron/packager still runs that hook.
-    extraResource: isMacOS ? [] : [
-      'standalone_playwright',
-    ],
+    extraResource: isMacOS ? [] : standaloneResources,
     icon: isWindowsOS ? './images/loadmill-icon-256-256' : './images/MyIcon',
     osxSign: {
       entitlements: 'entitlements.plist',
